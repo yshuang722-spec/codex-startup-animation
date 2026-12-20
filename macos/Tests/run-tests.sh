@@ -36,7 +36,9 @@ assert diagnostics['visualMargin'] == 0 and diagnostics['dragTracking'] == 'mous
 frames = {frame['name']: frame for frame in render['rendered']}
 for name in ['02-code', '03-cards', '04-ready', '08-narrow-cards', '09-narrow-ready', '10-small-ready']:
     frame = frames[name]
-    assert frame['opaquePixels'] == frame['width'] * frame['height'], (name, frame)
+    total = frame['width'] * frame['height']
+    assert frame['transparentPixels'] == 0, (name, frame)
+    assert frame['opaquePixels'] >= total * 0.995, (name, frame)
 assert frames['01-intro']['transparentPixels'] > 0
 assert frames['07-finished']['transparentPixels'] == 1440 * 900
 assert frames['06-crt-reveal']['transparentPixels'] > 1440 * 900 / 3

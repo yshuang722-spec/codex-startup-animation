@@ -1,0 +1,44 @@
+name: macOS Launcher CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "macos/**"
+      - ".github/workflows/macos.yml"
+  pull_request:
+    paths:
+      - "macos/**"
+      - ".github/workflows/macos.yml"
+  workflow_dispatch:
+
+jobs:
+  macos-test:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Environment info
+        run: |
+          sw_vers
+          uname -m
+          xcrun swift --version
+          node --version
+
+      - name: Build macOS launcher
+        run: /bin/zsh macos/build.sh
+
+      - name: Run macOS automated tests
+        run: /bin/zsh macos/Tests/run-tests.sh
+
+      - name: Upload test results and previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-test-results
+          path: |
+            macos/test-results/
+            macos/previews/
+          if-no-files-found: warn
